@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6
+
+- Support DeepSeek Harness 0.3.0-rc.1: `engines.dsh` also accepts the 0.3.x line, and the plugin's own HTTP API route registers `auth: "anonymous"` so the harness's new default route authentication no longer rejects the dialog's requests (the route keeps its own loopback + plugin-header + same-origin checks).
+- CI: the real-host chain job runs `@deepseek-ai/dsh` 0.3.0-rc.1 and lets the web-app's native `koffi` build run.
+
 ## 0.2.5
 
 - Dispose the HTTP API route with its plugin context on reload, preventing stale

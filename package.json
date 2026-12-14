@@ -1,6 +1,6 @@
 {
   "name": "@reed-io/dsh-workspace-move",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Move a DSH workspace — its folder tree, nested workspaces and sessions — to a new location from the sidebar, with rename, rollback and undo.",
   "author": "reed-io",
   "homepage": "https://github.com/ame-code/dsh-workspace-move#readme",
@@ -43,12 +43,12 @@
   "license": "MIT",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0 || ^0.3.0-rc.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.1 <5.0.0",
-    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.3.0-0",
-    "@deepseek-ai/dsh-workspace": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.3.0-0 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-workspace": ">=0.2.0-rc.1 <0.3.0-0 || ^0.3.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
@@ -69,6 +69,7 @@
       "platform": "web",
       "immediately": false,
       "inject": [
+        "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }

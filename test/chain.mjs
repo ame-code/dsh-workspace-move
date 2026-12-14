@@ -21,7 +21,7 @@ import { releaseScratch, scratch } from "./support/scratch.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DSH = process.env.DSH_CHAIN_BIN ?? (process.platform === "win32" ? "dsh.cmd" : "dsh");
-const WEB_APP = process.env.DSH_CHAIN_WEB_APP ?? "@deepseek-ai/dsh-web-app@0.2.2-rc.3";
+const WEB_APP = process.env.DSH_CHAIN_WEB_APP ?? "@deepseek-ai/dsh-web-app@0.3.0-rc.1";
 const PROFILE = "chain";
 const HEADER = { "x-dsh-workspace-move": "1", "content-type": "application/json" };
 
@@ -157,6 +157,17 @@ try {
   log("install the plugin into an isolated profile");
   const env = { DSH_HOME: home };
   await run(DSH, ["plugin", "--profile", PROFILE, "add", join(root, tarball)], { env, timeoutMs: 600000 });
+  // 0.3.0 的 web-app 依赖 koffi 原生模块；pnpm 10 默认拒绝构建脚本，先写入 allowBuilds 放行。
+  {
+    const wsYaml = join(home, "profiles", PROFILE, "pnpm-workspace.yaml");
+    let y = "";
+    try { y = await readFile(wsYaml, "utf8"); } catch {}
+    if (!/allowBuilds\s*:/.test(y)) {
+      if (y !== "" && !y.endsWith("\n")) y += "\n";
+      y += "allowBuilds:\n  koffi: true\n";
+      await writeFile(wsYaml, y);
+    }
+  }
   await run(DSH, ["plugin", "--profile", PROFILE, "add", WEB_APP], {
     env,
     timeoutMs: 600000
