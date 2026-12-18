@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix the move dialog in a short window: the fields now scroll inside a body
+  between the fixed title and action row instead of being clipped by the
+  panel's max-height, so the "Move" button stays reachable.
+
 ## 0.2.6
 
 - Support DeepSeek Harness 0.3.0-rc.1: `engines.dsh` also accepts the 0.3.x line, and the plugin's own HTTP API route registers `auth: "anonymous"` so the harness's new default route authentication no longer rejects the dialog's requests (the route keeps its own loopback + plugin-header + same-origin checks).

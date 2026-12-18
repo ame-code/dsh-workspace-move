@@ -185,7 +185,8 @@ function describeFailure(t, error) {
 const CSS = `
 .dshwm-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.42));backdrop-filter:var(--dsw-mask-blur,blur(2px))}
 .dshwm-panel{display:flex;flex-direction:column;gap:14px;width:min(760px,calc(100vw - 48px));max-height:calc(100vh - 96px);padding:20px 22px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-xl,14px);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-panel);font-family:var(--dsw-font-family);overflow:hidden}
-.dshwm-title{margin:0;font-size:16px;font-weight:600;line-height:24px}
+.dshwm-title{margin:0;font-size:16px;font-weight:600;line-height:24px;flex:none}
+.dshwm-body{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;overflow-y:auto}
 .dshwm-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dshwm-label{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
 .dshwm-value{padding:7px 10px;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-bg-module-platform);font-size:12.5px;word-break:break-all}
@@ -203,7 +204,7 @@ const CSS = `
 .dshwm-input{padding:7px 10px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md,8px);background:var(--dsw-specific-input-major,#fff);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px}
 .dshwm-input:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:1px}
 .dshwm-hint{margin:0;font-size:11.5px;line-height:17px;color:var(--dsw-alias-label-tertiary)}
-.dshwm-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.dshwm-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:2px;flex:none}
 .dshwm-new{display:flex;align-items:center;gap:6px;margin-top:2px}
 .dshwm-new .dshwm-input{flex:1;min-width:140px}
 .dshwm-grow{flex:1;align-self:center;text-align:left}
@@ -385,140 +386,144 @@ function MoveDialog({ ctx, t, request, onClose, onDone }) {
       h("h2", { className: "dshwm-title" }, t("dialog.title")),
       h(
         "div",
-        { className: "dshwm-field" },
-        h("span", { className: "dshwm-label" }, t("dialog.source")),
-        h("div", { className: "dshwm-value" }, request.source)
-      ),
-      h(
-        "div",
-        { className: "dshwm-field" },
-        h("span", { className: "dshwm-label" }, t("dialog.target")),
+        { className: "dshwm-body" },
         h(
           "div",
-          { className: "dshwm-browser" },
-          h("form", { className: "dshwm-navigation", onSubmit: (event) => { event.preventDefault(); if (!busy && !creatingBusy && !browsing && address.trim() !== "") void open(address.trim()); } },
-            h("button", {
-              type: "button", className: "dshwm-button",
-              "aria-label": t("dialog.up"), title: t("dialog.up"),
-              disabled: busy || creatingBusy || browsing || listing === undefined || overview,
-              onClick: () => void open(parent)
-            }, "↑"),
+          { className: "dshwm-field" },
+          h("span", { className: "dshwm-label" }, t("dialog.source")),
+          h("div", { className: "dshwm-value" }, request.source)
+        ),
+        h(
+          "div",
+          { className: "dshwm-field" },
+          h("span", { className: "dshwm-label" }, t("dialog.target")),
+          h(
+            "div",
+            { className: "dshwm-browser" },
+            h("form", { className: "dshwm-navigation", onSubmit: (event) => { event.preventDefault(); if (!busy && !creatingBusy && !browsing && address.trim() !== "") void open(address.trim()); } },
+              h("button", {
+                type: "button", className: "dshwm-button",
+                "aria-label": t("dialog.up"), title: t("dialog.up"),
+                disabled: busy || creatingBusy || browsing || listing === undefined || overview,
+                onClick: () => void open(parent)
+              }, "↑"),
 
-            h("input", { className: "dshwm-input dshwm-address", "aria-label": t("dialog.path"), placeholder: t("dialog.pathHint"), title: t("dialog.pathHint"), value: address, spellCheck: false, disabled: busy || creatingBusy || browsing, onChange: (event) => setAddress(event.target.value) }),
-            h("button", { type: "submit", className: "dshwm-button", disabled: busy || creatingBusy || browsing || address.trim() === "" }, t("dialog.go"))
-          ),
-          selectionPending ? h("span", { className: "dshwm-hint", role: "status" }, browsing ? t("dialog.loading") : overview ? t("dialog.chooseDrive") : t("dialog.pathPending")) : null,
-          h(
-            "div",
-            { className: "dshwm-crumbs" },
-            overview ? h("span", null, t("dialog.allDrives")) : crumbs.map((crumb, index) =>
-              h(
-                "button",
-                {
-                  key: crumb.path,
-                  type: "button",
-                  className: "dshwm-crumb",
-                  "data-active": index === crumbs.length - 1 ? "true" : "false",
-                  disabled: busy || creatingBusy || browsing,
-                  onClick: () => void open(crumb.path)
-                },
-                crumb.name
-              )
-            )
-          ),
-          h(
-            "div",
-            { className: "dshwm-list" },
-            listing === undefined
-              ? h("span", { className: "dshwm-hint" }, t("dialog.loading"))
-              : entries.length === 0
-                ? h("span", { className: "dshwm-hint" }, t("dialog.emptyFolder"))
-                : entries.map((entry) => h(FolderRow, { key: entry.path, entry, disabled: busy || creatingBusy || browsing, onOpen: (path) => void open(path) }))
-          ),
-          creating
-            ? h(
-                "div",
-                { className: "dshwm-new" },
-                h("input", {
-                  className: "dshwm-input",
-                  value: draft,
-                  placeholder: t("dialog.newFolderPrompt"),
-                  spellCheck: false,
-                  autoFocus: true,
-                  onChange: (event) => setDraft(event.target.value),
-                  onKeyDown: (event) => {
-                    if (event.key === "Enter") void createFolder();
-                    if (event.key === "Escape") {
-                      setCreating(false);
-                      setDraft("");
-                    }
-                  }
-                }),
+              h("input", { className: "dshwm-input dshwm-address", "aria-label": t("dialog.path"), placeholder: t("dialog.pathHint"), title: t("dialog.pathHint"), value: address, spellCheck: false, disabled: busy || creatingBusy || browsing, onChange: (event) => setAddress(event.target.value) }),
+              h("button", { type: "submit", className: "dshwm-button", disabled: busy || creatingBusy || browsing || address.trim() === "" }, t("dialog.go"))
+            ),
+            selectionPending ? h("span", { className: "dshwm-hint", role: "status" }, browsing ? t("dialog.loading") : overview ? t("dialog.chooseDrive") : t("dialog.pathPending")) : null,
+            h(
+              "div",
+              { className: "dshwm-crumbs" },
+              overview ? h("span", null, t("dialog.allDrives")) : crumbs.map((crumb, index) =>
                 h(
                   "button",
                   {
+                    key: crumb.path,
                     type: "button",
-                    className: "dshwm-button",
-                    disabled: busy || creatingBusy || selectionPending || draft.trim() === "",
-                    onClick: () => void createFolder()
+                    className: "dshwm-crumb",
+                    "data-active": index === crumbs.length - 1 ? "true" : "false",
+                    disabled: busy || creatingBusy || browsing,
+                    onClick: () => void open(crumb.path)
                   },
-                  t("dialog.create")
-                ),
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dshwm-button",
-                    disabled: creatingBusy,
-                    onClick: () => {
-                      setCreating(false);
-                      setDraft("");
-                    }
-                  },
-                  t("dialog.cancel")
+                  crumb.name
                 )
               )
-            : h(
-                "div",
-                { className: "dshwm-footer" },
-                h("span", { className: "dshwm-hint dshwm-grow" }, overview ? t("dialog.chooseDrive") : t("dialog.hereIsParent")),
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dshwm-button",
-                    disabled: busy || creatingBusy || selectionPending,
-                    onClick: () => {
-                      setCreating(true);
-                      setDraft("");
+            ),
+            h(
+              "div",
+              { className: "dshwm-list" },
+              listing === undefined
+                ? h("span", { className: "dshwm-hint" }, t("dialog.loading"))
+                : entries.length === 0
+                  ? h("span", { className: "dshwm-hint" }, t("dialog.emptyFolder"))
+                  : entries.map((entry) => h(FolderRow, { key: entry.path, entry, disabled: busy || creatingBusy || browsing, onOpen: (path) => void open(path) }))
+            ),
+            creating
+              ? h(
+                  "div",
+                  { className: "dshwm-new" },
+                  h("input", {
+                    className: "dshwm-input",
+                    value: draft,
+                    placeholder: t("dialog.newFolderPrompt"),
+                    spellCheck: false,
+                    autoFocus: true,
+                    onChange: (event) => setDraft(event.target.value),
+                    onKeyDown: (event) => {
+                      if (event.key === "Enter") void createFolder();
+                      if (event.key === "Escape") {
+                        setCreating(false);
+                        setDraft("");
+                      }
                     }
-                  },
-                  t("dialog.newFolder")
+                  }),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dshwm-button",
+                      disabled: busy || creatingBusy || selectionPending || draft.trim() === "",
+                      onClick: () => void createFolder()
+                    },
+                    t("dialog.create")
+                  ),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dshwm-button",
+                      disabled: creatingBusy,
+                      onClick: () => {
+                        setCreating(false);
+                        setDraft("");
+                      }
+                    },
+                    t("dialog.cancel")
+                  )
                 )
-              )
-        )
+              : h(
+                  "div",
+                  { className: "dshwm-footer" },
+                  h("span", { className: "dshwm-hint dshwm-grow" }, overview ? t("dialog.chooseDrive") : t("dialog.hereIsParent")),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dshwm-button",
+                      disabled: busy || creatingBusy || selectionPending,
+                      onClick: () => {
+                        setCreating(true);
+                        setDraft("");
+                      }
+                    },
+                    t("dialog.newFolder")
+                  )
+                )
+          )
+        ),
+        h(
+          "div",
+          { className: "dshwm-field" },
+          h("span", { className: "dshwm-label" }, t("dialog.folderName")),
+          h("input", {
+            className: "dshwm-input",
+            value: folderName,
+            spellCheck: false,
+            onChange: (event) => setFolderName(event.target.value)
+          }),
+          h("p", { className: "dshwm-hint" }, t("dialog.folderHint"))
+        ),
+        h(
+          "div",
+          { className: "dshwm-field" },
+          h("span", { className: "dshwm-label" }, t("dialog.destination")),
+          blocked
+            ? h("p", { className: "dshwm-hint" }, preview.failure)
+            : h("div", { className: "dshwm-value" }, !browsing && overview ? t("dialog.chooseDrive") : !browsing && selectionPending ? t("dialog.pathPending") : preview?.destination ?? t("dialog.loading"))
+        ),
+        error === undefined ? null : h("p", { className: "dshwm-error" }, error),
       ),
-      h(
-        "div",
-        { className: "dshwm-field" },
-        h("span", { className: "dshwm-label" }, t("dialog.folderName")),
-        h("input", {
-          className: "dshwm-input",
-          value: folderName,
-          spellCheck: false,
-          onChange: (event) => setFolderName(event.target.value)
-        }),
-        h("p", { className: "dshwm-hint" }, t("dialog.folderHint"))
-      ),
-      h(
-        "div",
-        { className: "dshwm-field" },
-        h("span", { className: "dshwm-label" }, t("dialog.destination")),
-        blocked
-          ? h("p", { className: "dshwm-hint" }, preview.failure)
-          : h("div", { className: "dshwm-value" }, !browsing && overview ? t("dialog.chooseDrive") : !browsing && selectionPending ? t("dialog.pathPending") : preview?.destination ?? t("dialog.loading"))
-      ),
-      error === undefined ? null : h("p", { className: "dshwm-error" }, error),
       h(
         "div",
         { className: "dshwm-footer" },
