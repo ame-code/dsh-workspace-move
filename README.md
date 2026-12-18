@@ -111,6 +111,23 @@ Host，再通过 HTTP 走一遍移动与撤销，速度慢，只在 CI 的 macOS
 那是没有 Mac 也能验证 macOS 代码路径的唯一办法。两者都需要 `node_modules` 里能
 解析到 Harness 的包，因此不随发布包装分发。
 
+## 发布
+
+在 GitHub 上发布 Release（tag 为 `v` + `package.json` 的 `version`，例如 `v0.2.6`）后，
+`.github/workflows/publish.yml` 会先校验 tag 与版本一致，再依次运行测试、构建并执行
+`npm publish`。预发布（prerelease）的 Release 不会触发发布。
+
+发布使用 npm 的 Trusted Publishing（OIDC），仓库里不需要保存 npm token。首次启用前，
+在 npmjs.com 的 `@reed-io/dsh-workspace-move` → Settings → Trusted publishing 添加一个
+GitHub Actions 信任发布者：
+
+- Organization or user：`ame-code`
+- Repository：`dsh-workspace-move`
+- Workflow filename：`publish.yml`
+- Allowed actions：选择允许 `npm publish`
+
+新建的 Trusted Publisher 要在 2 天内完成首次发布，否则配置会过期。
+
 ## 许可证
 
 MIT

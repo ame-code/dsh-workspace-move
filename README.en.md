@@ -140,6 +140,23 @@ Linux in CI, which is the only way the macOS code path gets exercised without a
 Mac. Both need the Harness packages resolvable from `node_modules`, so neither
 ships in the published package.
 
+## Publishing
+
+Publishing a GitHub Release whose tag is `v` plus the `package.json` `version` (for example
+`v0.2.6`) runs `.github/workflows/publish.yml`: it checks that the tag matches the version, runs
+the tests and build, then runs `npm publish`. Prerelease releases do not publish to npm.
+
+Publishing uses npm Trusted Publishing (OIDC), so no npm token is stored in the repository. Before
+the first run, add a GitHub Actions trusted publisher on npmjs.com under
+`@reed-io/dsh-workspace-move` → Settings → Trusted publishing:
+
+- Organization or user: `ame-code`
+- Repository: `dsh-workspace-move`
+- Workflow filename: `publish.yml`
+- Allowed actions: allow `npm publish`
+
+A new trusted publisher must complete its first publish within 2 days or it expires.
+
 ## License
 
 MIT

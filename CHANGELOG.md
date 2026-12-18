@@ -5,6 +5,9 @@
 - Fix the move dialog in a short window: the fields now scroll inside a body
   between the fixed title and action row instead of being clipped by the
   panel's max-height, so the "Move" button stays reachable.
+- Add a `publish` GitHub Actions workflow: a published GitHub Release whose tag
+  matches the `package.json` version runs the tests and publishes the package
+  to npm with npm Trusted Publishing (OIDC).
 
 ## 0.2.6
 
