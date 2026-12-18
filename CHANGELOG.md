@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.7
 
 - Fix the move dialog in a short window: the fields now scroll inside a body
   between the fixed title and action row instead of being clipped by the
