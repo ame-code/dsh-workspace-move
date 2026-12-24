@@ -66,10 +66,10 @@ Windows、macOS 和 Linux 走同一套代码路径（CI 在三种系统上跑同
 
 ## 依赖
 
-- DeepSeek Harness `>=0.2.0-rc.1 <0.3.0-0` 或 `^0.3.0-rc.1`（0.3.x 线）
+- DeepSeek Harness `^0.4.0-alpha.1`
 - Node `^22.19.0 || >=24.0.0`
-- 已在 `0.2.2-rc.3` 与 `0.3.0-rc.1` 上验证：单元测试与端到端测试都通过；真机链路
-  （`test/chain.mjs`）分别在 0.2.2-rc.3 与 0.3.0-rc.1 上实跑通过，CI 也会跑 0.3.0-rc.1。
+- 已在 `0.4.0-alpha.1` 上验证：单元测试与端到端测试都通过；真机链路
+  （`test/chain.mjs`）在 0.4.0-alpha.1 上实跑通过，CI 也会跑 0.4.0-alpha.1。
 - Host 与浏览器在同一台机器上：目标选择对话框通过一条仅限回环地址的路由与 Host 通信。
   在 WSL 里跑 `web` profile 时，Windows 侧开启 WSL 镜像网络（`networkingMode=mirrored`）
   即可满足这一条。
@@ -115,7 +115,7 @@ Host，再通过 HTTP 走一遍移动与撤销，速度慢，只在 CI 的 macOS
 
 在 GitHub 上发布 Release（tag 为 `v` + `package.json` 的 `version`，例如 `v0.2.6`）后，
 `.github/workflows/publish.yml` 会先校验 tag 与版本一致，再依次运行测试、构建并执行
-`npm publish`。预发布（prerelease）的 Release 不会触发发布。
+`npm publish`。预发布（prerelease）的 Release 也会发布到 npm 的 `next` 标签。
 
 发布使用 npm 的 Trusted Publishing（OIDC），仓库里不需要保存 npm token。首次启用前，
 在 npmjs.com 的 `@reed-io/dsh-workspace-move` → Settings → Trusted publishing 添加一个

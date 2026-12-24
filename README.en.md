@@ -89,11 +89,11 @@ and the behaviour follows the filesystem the plugin actually finds itself on:
 
 ## Requirements
 
-- DeepSeek Harness `>=0.2.0-rc.1 <0.3.0-0` or `^0.3.0-rc.1` (the 0.3.x line)
+- DeepSeek Harness `^0.4.0-alpha.1`
 - Node `^22.19.0 || >=24.0.0`
-- Verified against `0.2.2-rc.3` and `0.3.0-rc.1`: unit and end-to-end suites pass,
-  and the real-host chain (`test/chain.mjs`) drove an actual `dsh web` host on both
-  lines; CI runs the 0.3.0-rc.1 chain.
+- Verified against `0.4.0-alpha.1`: unit and end-to-end suites pass, and the
+  real-host chain (`test/chain.mjs`) drove an actual `dsh web` host; CI runs
+  the 0.4.0-alpha.1 chain.
 - Host and browser on the same machine: the destination dialog talks to the Host
   over a loopback-only route. Running the `web` profile inside WSL satisfies this
   with WSL mirrored networking (`networkingMode=mirrored`).
@@ -144,7 +144,8 @@ ships in the published package.
 
 Publishing a GitHub Release whose tag is `v` plus the `package.json` `version` (for example
 `v0.2.6`) runs `.github/workflows/publish.yml`: it checks that the tag matches the version, runs
-the tests and build, then runs `npm publish`. Prerelease releases do not publish to npm.
+the tests and build, then runs `npm publish`. Prerelease releases also publish to npm, under the
+`next` tag.
 
 Publishing uses npm Trusted Publishing (OIDC), so no npm token is stored in the repository. Before
 the first run, add a GitHub Actions trusted publisher on npmjs.com under

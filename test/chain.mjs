@@ -21,7 +21,7 @@ import { releaseScratch, scratch } from "./support/scratch.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DSH = process.env.DSH_CHAIN_BIN ?? (process.platform === "win32" ? "dsh.cmd" : "dsh");
-const WEB_APP = process.env.DSH_CHAIN_WEB_APP ?? "@deepseek-ai/dsh-web-app@0.3.0-rc.1";
+const WEB_APP = process.env.DSH_CHAIN_WEB_APP ?? "@deepseek-ai/dsh-web-app@0.4.0-alpha.1";
 const PROFILE = "chain";
 const HEADER = { "x-dsh-workspace-move": "1", "content-type": "application/json" };
 
@@ -92,13 +92,30 @@ function start(command, args, options = {}) {
   return child;
 }
 
-function stop(child) {
+function waitForExit(child, timeoutMs = 10000) {
+  if (child.exitCode !== null) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+async function stop(child) {
   if (child === undefined || child.exitCode !== null) return;
   if (process.platform === "win32") {
-    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+    await new Promise((resolve) => {
+      const killer = spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+      killer.once("close", resolve);
+      killer.once("error", resolve);
+    });
+    await waitForExit(child);
     return;
   }
   child.kill("SIGTERM");
+  await waitForExit(child);
 }
 
 async function freePort() {
@@ -128,6 +145,12 @@ async function workspaceRegistry(home) {
 
 function recordOf(registry, workspaceId) {
   return registry.tables?.workspaces?.[workspaceId];
+}
+
+function workspacePath(registry, workspaceId) {
+  const record = recordOf(registry, workspaceId);
+  if (record === undefined) return undefined;
+  return registry.tables?.environments?.[record.defaultEnvironmentId]?.resources?.[0]?.path;
 }
 
 // macOS resolves /var to /private/var, and the host records the resolved path; the
@@ -213,7 +236,7 @@ try {
     `${source} in the registry`,
     async () => {
       const registry = await workspaceRegistry(home);
-      const found = Object.entries(registry.tables?.workspaces ?? {}).find(([, record]) => record.path === source);
+      const found = Object.entries(registry.tables?.workspaces ?? {}).find(([id]) => workspacePath(registry, id) === source);
       return found?.[0];
     },
     60000
@@ -241,8 +264,9 @@ try {
   check("the deep file arrived", (await stat(join(destination, "src", "deep", "x.js"))).isFile());
   check("the empty folder arrived", (await stat(join(destination, "empty"))).isDirectory());
 
-  const afterMove = recordOf(await workspaceRegistry(home), workspaceId);
-  check("the registry path follows", afterMove?.path === destination, afterMove?.path);
+  const afterMoveRegistry = await workspaceRegistry(home);
+  const afterMove = recordOf(afterMoveRegistry, workspaceId);
+  check("the registry path follows", workspacePath(afterMoveRegistry, workspaceId) === destination, workspacePath(afterMoveRegistry, workspaceId));
   check("the registry title follows the folder name", afterMove?.title === "a-moved", afterMove?.title);
 
   const sessionId = afterMove?.sessionIds?.[0];
@@ -265,8 +289,9 @@ try {
   check("the files came back", (await readFile(join(source, "README.md"), "utf8")) === "chain check\n");
   check("the destination is gone", await stat(destination).then(() => false, () => true));
 
-  const afterUndo = recordOf(await workspaceRegistry(home), workspaceId);
-  check("the registry path came back", afterUndo?.path === source, afterUndo?.path);
+  const afterUndoRegistry = await workspaceRegistry(home);
+  const afterUndo = recordOf(afterUndoRegistry, workspaceId);
+  check("the registry path came back", workspacePath(afterUndoRegistry, workspaceId) === source, workspacePath(afterUndoRegistry, workspaceId));
   check("the registry title came back", afterUndo?.title === "a", afterUndo?.title);
 
   const restoredHeader = await readArtifactHeader(movedLog.replace(projectKey(destination), projectKey(source)));
@@ -284,8 +309,7 @@ try {
   failures.push(`chain aborted: ${error?.message ?? error}`);
   console.error(error);
 } finally {
-  stop(host.child);
-  await new Promise((done) => setTimeout(done, 500));
+  await stop(host.child);
   // 临时目录统一登记过，这里删除并核对，残留算一条失败
   const left = await releaseScratch();
   if (left.length > 0) failures.push(`scratch directory left behind: ${left.join(", ")}`);

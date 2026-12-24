@@ -11,7 +11,6 @@ permissions:
 jobs:
   publish:
     name: Publish to npm
-    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -21,6 +20,9 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+
+      - name: Use an npm CLI that supports Trusted Publishing
+        run: npm install --global npm@latest
 
       - name: Check the release tag matches package.json
         env:
@@ -43,4 +45,11 @@ jobs:
           npm run test:e2e
 
       - name: Publish to npm
-        run: npm publish
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          if [ "$PRERELEASE" = "true" ]; then
+            npm publish --tag next
+          else
+            npm publish
+          fi

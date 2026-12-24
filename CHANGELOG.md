@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.8
+
+- Support DeepSeek Harness 0.4.0-alpha.1: a workspace owns an environment of
+  directory resources now, so the plugin reads and rewrites its directories
+  through `workspaceRegistry.environments` (`mainDirectory` / `setResources`)
+  instead of the removed `Workspace.path`; `engines.dsh` requires `^0.4.0-alpha.1`.
+- The `publish` GitHub Actions workflow now installs the latest npm CLI before
+  publishing, so Trusted Publishing's npm CLI requirement is always met.
+- The `publish` workflow now also publishes prerelease GitHub Releases, tagged
+  `next` on npm.
+
 ## 0.2.7
 
 - Fix the move dialog in a short window: the fields now scroll inside a body
